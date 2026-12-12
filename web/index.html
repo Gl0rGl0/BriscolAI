@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BriscolAI - 4-Player Briscola con Carte Bresciane</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800&family=Cinzel:wght@700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="game-container">
+    <!-- Top Bar -->
+    <header class="top-bar">
+      <div class="logo">
+        <span class="suit-icon">♠</span> BriscolAI <span class="badge">Carte Bresciane</span>
+      </div>
+      <div class="score-board">
+        <div class="score-team team-you">
+          <span class="team-label">Noi (Tu & AI Partner)</span>
+          <span class="score-val" id="score-t0">0</span>
+        </div>
+        <div class="score-vs">VS</div>
+        <div class="score-team team-opp">
+          <span class="team-label">Avversari (AI 1 & AI 2)</span>
+          <span class="score-val" id="score-t1">0</span>
+        </div>
+      </div>
+      <div class="deck-info">
+        <span class="deck-label">Mazzo:</span>
+        <span class="deck-count" id="stock-count">28</span> carte
+        <button id="btn-new-game" class="btn-sm">Nuova Partita</button>
+      </div>
+    </header>
+
+    <!-- Main Game Table -->
+    <main class="table-felt">
+      <!-- Player North: Partner AI (Player 2) -->
+      <section class="player-seat seat-north" id="seat-2">
+        <div class="seat-badge partner-badge">
+          <span class="seat-avatar">🤖</span>
+          <div class="seat-meta">
+            <span class="seat-name">AI Partner</span>
+            <span class="seat-role">Compagno (Nord)</span>
+          </div>
+          <span class="turn-indicator" id="turn-2"></span>
+        </div>
+        <div class="opponent-hand" id="hand-2">
+          <img src="/assets/cards/card_back.png" class="mini-card" alt="card back">
+          <img src="/assets/cards/card_back.png" class="mini-card" alt="card back">
+          <img src="/assets/cards/card_back.png" class="mini-card" alt="card back">
+        </div>
+      </section>
+
+      <!-- Player West: Opponent 2 (Player 3) -->
+      <section class="player-seat seat-west" id="seat-3">
+        <div class="seat-badge opp-badge">
+          <span class="seat-avatar">👾</span>
+          <div class="seat-meta">
+            <span class="seat-name">AI Opponent 2</span>
+            <span class="seat-role">Ovest</span>
+          </div>
+          <span class="turn-indicator" id="turn-3"></span>
+        </div>
+        <div class="opponent-hand vertical-hand" id="hand-3">
+          <img src="/assets/cards/card_back.png" class="mini-card" alt="card back">
+          <img src="/assets/cards/card_back.png" class="mini-card" alt="card back">
+          <img src="/assets/cards/card_back.png" class="mini-card" alt="card back">
+        </div>
+      </section>
+
+      <!-- Center Table Arena -->
+      <section class="center-arena">
+        <!-- Stock pile & Briscola -->
+        <div class="deck-area">
+          <div class="trump-card-slot" id="trump-slot">
+            <img id="trump-card-img" src="/assets/cards/card_back.png" alt="Briscola">
+            <div class="trump-badge">BRISCOLA</div>
+          </div>
+          <div class="draw-pile" id="draw-pile">
+            <img src="/assets/cards/card_back.png" class="stock-top-card" alt="Mazzo">
+            <span class="draw-count-badge" id="stock-badge">28</span>
+          </div>
+        </div>
+
+        <!-- Trick Cards on Table -->
+        <div class="trick-table" id="trick-table">
+          <div class="trick-slot slot-p2" id="slot-2"><span class="slot-placeholder">Nord</span></div>
+          <div class="trick-slot slot-p3" id="slot-3"><span class="slot-placeholder">Ovest</span></div>
+          <div class="trick-slot slot-p1" id="slot-1"><span class="slot-placeholder">Est</span></div>
+          <div class="trick-slot slot-p0" id="slot-0"><span class="slot-placeholder">Tu</span></div>
+        </div>
+
+        <!-- Trick result banner -->
+        <div class="trick-banner" id="trick-banner"></div>
+      </section>
+
+      <!-- Player East: Opponent 1 (Player 1) -->
+      <section class="player-seat seat-east" id="seat-1">
+        <div class="seat-badge opp-badge">
+          <span class="seat-avatar">👾</span>
+          <div class="seat-meta">
+            <span class="seat-name">AI Opponent 1</span>
+            <span class="seat-role">Est</span>
+          </div>
+          <span class="turn-indicator" id="turn-1"></span>
+        </div>
+        <div class="opponent-hand vertical-hand" id="hand-1">
+          <img src="/assets/cards/card_back.png" class="mini-card" alt="card back">
+          <img src="/assets/cards/card_back.png" class="mini-card" alt="card back">
+          <img src="/assets/cards/card_back.png" class="mini-card" alt="card back">
+        </div>
+      </section>
+
+      <!-- Player South: Human (Player 0) -->
+      <section class="player-seat seat-south" id="seat-0">
+        <div class="seat-badge human-badge">
+          <span class="seat-avatar">👑</span>
+          <div class="seat-meta">
+            <span class="seat-name">Tu (Giocatore 0)</span>
+            <span class="seat-role" id="your-status">In attesa...</span>
+          </div>
+          <span class="turn-indicator" id="turn-0"></span>
+        </div>
+
+        <!-- Your Interactive Hand -->
+        <div class="human-hand" id="human-hand">
+          <!-- Cards injected via JS -->
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom Dashboard: Previous Trick & AI Coach -->
+    <footer class="bottom-panel">
+      <div class="panel-section prev-trick-box">
+        <div class="panel-title">📜 MANO PRECEDENTE</div>
+        <div class="prev-trick-content" id="prev-trick-content">
+          <span class="dim-text">Nessuna mano giocata finora</span>
+        </div>
+      </div>
+      <div class="panel-section ai-coach-box">
+        <div class="panel-title">🤖 ANALISI DELL'AI COMPAGNA</div>
+        <div class="ai-coach-content" id="ai-coach-content">
+          <span class="dim-text">In attesa della prima mossa...</span>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Game Over Modal -->
+  <div class="modal-overlay" id="game-over-modal">
+    <div class="modal-card">
+      <h2 id="modal-title">Partita Terminata!</h2>
+      <p id="modal-desc"></p>
+      <div class="modal-scores">
+        <div class="m-score"><span class="m-label">Voi:</span> <strong id="m-score-t0">0</strong></div>
+        <div class="m-score"><span class="m-label">Avversari:</span> <strong id="m-score-t1">0</strong></div>
+      </div>
+      <button id="modal-btn-restart" class="btn-primary">Gioca Ancora</button>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
